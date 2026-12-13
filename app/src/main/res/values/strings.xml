@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tasbih</string>
+    <string name="subtitle">Dhikr counter</string>
+    <string name="tap_to_count">Count</string>
+    <string name="reset">Reset</string>
+    <string name="next_dhikr">Next dhikr</string>
+    <string name="target_reached">Target reached. May it be accepted.</string>
+</resources>
