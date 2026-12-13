@@ -20,9 +20,16 @@ class MainActivity : AppCompatActivity() {
     private data class Dhikr(val text: String, val transliteration: String, val target: Int)
 
     private val dhikrList = listOf(
-        Dhikr("سُبْحَانَ اللَّهِ", "Subhan Allah", 33),
-        Dhikr("الْحَمْدُ لِلَّهِ", "Alhamdulillah", 33),
-        Dhikr("اللَّهُ أَكْبَرُ", "Allahu Akbar", 34)
+        Dhikr("سبحان الله", "Subhan Allah", 33),
+        Dhikr("الحمد لله", "Alhamdulillah", 33),
+        Dhikr("لا إله إلا الله", "La ilaha illa Allah", 33),
+        Dhikr("الله أكبر", "Allahu Akbar", 33),
+        Dhikr("لا حول ولا قوة إلا بالله العلي العظيم", "La hawla wa la quwwata illa billah al-Aliyy al-Azim", 33),
+        Dhikr("سبحان الله وبحمده سبحان الله العظيم", "Subhan Allahi wa bihamdihi, Subhan Allahi al-Azim", 33),
+        Dhikr("أشهد أن لا إله إلا الله وأشهد أن سيدنا محمد رسول الله", "Ashhadu an la ilaha illa Allah, wa ashhadu anna sayyidana Muhammadan rasul Allah", 33),
+        Dhikr("اللهم صل وسلم وبارك على سيدنا محمد", "Allahumma salli wa sallim wa barik ala sayyidina Muhammad", 33),
+        Dhikr("اللهم إنك عفو كريم تحب العفو فاعفو عنا", "Allahumma innaka afuwwun karimun tuhibbul-afwa fa'fu anna", 33),
+        Dhikr("استغفر الله العظيم وأتوب إليه", "Astaghfirullah al-Azim wa atubu ilayh", 33)
     )
 
     private var index = 0
