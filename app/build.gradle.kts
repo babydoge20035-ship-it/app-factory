@@ -3,6 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// A keystore committed to this repo so every build is signed with the same
+// certificate and each new APK installs over the previous one. It is a
+// sideload key, not a Google Play upload key.
+val sideloadKeystore = rootProject.file("signing/sideload.jks")
+
 android {
     namespace = "com.mohamed.appfactory"
     compileSdk = 35
@@ -11,15 +16,29 @@ android {
         applicationId = "com.mohamed.appfactory"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
+    }
+
+    signingConfigs {
+        create("sideload") {
+            if (sideloadKeystore.exists()) {
+                storeFile = sideloadKeystore
+                storePassword = System.getenv("APPFACTORY_STORE_PASSWORD") ?: "appfactory-sideload"
+                keyAlias = System.getenv("APPFACTORY_KEY_ALIAS") ?: "sideload"
+                keyPassword = System.getenv("APPFACTORY_KEY_PASSWORD") ?: "appfactory-sideload"
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the local debug key so the APK installs straight from a phone.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (sideloadKeystore.exists()) {
+                signingConfigs.getByName("sideload")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

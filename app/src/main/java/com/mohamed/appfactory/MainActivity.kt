@@ -1,12 +1,28 @@
 package com.mohamed.appfactory
 
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.Button
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Space
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import kotlin.math.min
 
 /**
  * The whole app lives in this one file.
@@ -37,7 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var dhikrView: TextView
     private lateinit var transliterationView: TextView
-    private lateinit var countView: TextView
+    private lateinit var counter: CounterCircle
     private lateinit var progressView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,101 +62,139 @@ class MainActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(48, 120, 48, 64)
+            setPadding(dp(28), dp(44), dp(28), dp(44))
             setBackgroundColor(color(R.color.brand_background))
         }
 
-        val title = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = getString(R.string.app_name)
-            textSize = 26f
+            textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(color(R.color.brand_text))
-        }
-        root.addView(title)
+        })
 
-        val subtitle = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = getString(R.string.subtitle)
-            textSize = 14f
+            textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(color(R.color.brand_text))
-            setPadding(0, 8, 0, 64)
-        }
-        root.addView(subtitle)
+            setTextColor(alpha(color(R.color.brand_text), 170))
+            setPadding(0, dp(6), 0, dp(20))
+        })
 
         dhikrView = TextView(this).apply {
-            textSize = 30f
+            textSize = 22f
             gravity = Gravity.CENTER
+            maxLines = 3
             setTextColor(color(R.color.brand_accent))
         }
         root.addView(dhikrView)
 
         transliterationView = TextView(this).apply {
-            textSize = 16f
+            textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(color(R.color.brand_text))
-            setPadding(0, 12, 0, 48)
+            setTextColor(alpha(color(R.color.brand_text), 170))
+            setPadding(0, dp(8), 0, dp(4))
         }
         root.addView(transliterationView)
 
-        countView = TextView(this).apply {
-            textSize = 72f
-            gravity = Gravity.CENTER
-            setTextColor(color(R.color.brand_text))
+        counter = CounterCircle(this).apply {
+            setColors(
+                alpha(color(R.color.brand_text), 45),
+                color(R.color.brand_accent),
+                alpha(color(R.color.brand_primary), 70),
+                color(R.color.brand_text)
+            )
+            layoutParams = LinearLayout.LayoutParams(dp(200), dp(200)).apply { topMargin = dp(16) }
+            contentDescription = getString(R.string.tap_to_count)
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                increment()
+            }
         }
-        root.addView(countView)
+        root.addView(counter)
 
         progressView = TextView(this).apply {
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(color(R.color.brand_text))
-            setPadding(0, 8, 0, 48)
+            setTextColor(alpha(color(R.color.brand_text), 150))
+            setPadding(0, dp(14), 0, 0)
         }
         root.addView(progressView)
 
-        root.addView(
-            Button(this).apply {
-                text = getString(R.string.tap_to_count)
-                setOnClickListener { increment() }
-            },
-            matchWidth()
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(26) }
+        }
+        actions.addView(
+            circleButton(R.drawable.ic_reset, getString(R.string.reset)) { reset() }
         )
-
-        root.addView(
-            Button(this).apply {
-                text = getString(R.string.reset)
-                setOnClickListener { reset() }
-            },
-            matchWidth()
+        actions.addView(Space(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(1))
+        })
+        actions.addView(
+            circleButton(R.drawable.ic_next, getString(R.string.next_dhikr)) { nextDhikr() }
         )
+        root.addView(actions)
 
-        root.addView(
-            Button(this).apply {
-                text = getString(R.string.next_dhikr)
-                setOnClickListener { nextDhikr() }
-            },
-            matchWidth()
-        )
-
-        setContentView(root)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(color(R.color.brand_background))
+            addView(
+                root,
+                ScrollView.LayoutParams(
+                    ScrollView.LayoutParams.MATCH_PARENT,
+                    ScrollView.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        setContentView(scroll)
         render()
     }
 
-    private fun matchWidth(): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 16 }
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun color(id: Int): Int = ContextCompat.getColor(this, id)
+
+    private fun alpha(id: Int, value: Int): Int = ColorUtils.setAlphaComponent(color(id), value)
+
+    private fun circleButton(iconRes: Int, description: String, onClick: () -> Unit): View {
+        val size = dp(64)
+        val shape = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(alpha(R.color.brand_primary, 80))
+            setStroke(dp(2), alpha(R.color.brand_accent, 200))
+        }
+        return AppCompatImageButton(this).apply {
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(color(R.color.brand_text))
+            scaleType = ImageView.ScaleType.CENTER
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            contentDescription = description
+            background = RippleDrawable(
+                ColorStateList.valueOf(alpha(R.color.brand_text, 60)),
+                shape,
+                null
+            )
+            layoutParams = LinearLayout.LayoutParams(size, size)
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onClick()
+            }
+        }
+    }
 
     private fun increment() {
         val dhikr = dhikrList[index]
         if (count + 1 >= dhikr.target) {
             count = dhikr.target
-            android.widget.Toast.makeText(
+            Toast.makeText(
                 this,
                 getString(R.string.target_reached),
-                android.widget.Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT
             ).show()
         } else {
             count += 1
@@ -163,7 +217,64 @@ class MainActivity : AppCompatActivity() {
         val dhikr = dhikrList[index]
         dhikrView.text = dhikr.text
         transliterationView.text = dhikr.transliteration
-        countView.text = count.toString()
+        val progress = if (dhikr.target == 0) 0f else count.toFloat() / dhikr.target
+        counter.setState(count, progress)
         progressView.text = "$count of ${dhikr.target}"
+    }
+
+    /** The big tappable circle: progress ring, filled disc and the count in the middle. */
+    private class CounterCircle(context: Context) : View(context) {
+
+        private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val rect = RectF()
+        private var progress = 0f
+        private var count = 0
+
+        init {
+            val stroke = 12f * context.resources.displayMetrics.density
+            trackPaint.style = Paint.Style.STROKE
+            trackPaint.strokeWidth = stroke
+            progressPaint.style = Paint.Style.STROKE
+            progressPaint.strokeWidth = stroke
+            progressPaint.strokeCap = Paint.Cap.ROUND
+            fillPaint.style = Paint.Style.FILL
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            isClickable = true
+            isFocusable = true
+        }
+
+        fun setColors(track: Int, progressColor: Int, fill: Int, text: Int) {
+            trackPaint.color = track
+            progressPaint.color = progressColor
+            fillPaint.color = fill
+            textPaint.color = text
+            invalidate()
+        }
+
+        fun setState(count: Int, progress: Float) {
+            this.count = count
+            this.progress = progress.coerceIn(0f, 1f)
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val size = min(width, height).toFloat()
+            val stroke = progressPaint.strokeWidth
+            rect.set(stroke / 2f, stroke / 2f, size - stroke / 2f, size - stroke / 2f)
+            canvas.drawArc(rect, 0f, 360f, false, trackPaint)
+            if (progress > 0f) {
+                canvas.drawArc(rect, -90f, 360f * progress, false, progressPaint)
+            }
+            val innerInset = stroke + 10f * resources.displayMetrics.density
+            canvas.drawCircle(size / 2f, size / 2f, size / 2f - innerInset, fillPaint)
+            textPaint.textSize = size * 0.30f
+            val baseline = size / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+            canvas.drawText(count.toString(), size / 2f, baseline, textPaint)
+        }
     }
 }

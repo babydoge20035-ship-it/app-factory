@@ -29,8 +29,12 @@ Artifacts and on the Releases page.
 
 ## Facts about the build
 
-- Signed with the debug key, so it installs from any phone by tapping the APK.
-  Google Play needs a real upload key; sideloading does not.
+- Signed with the keystore committed at `signing/sideload.jks`, so every build
+  carries the same certificate and each new version installs straight over the
+  previous one. It is a sideload key, not a Google Play upload key.
+  Passwords default to `appfactory-sideload` and can be overridden with the
+  APPFACTORY_STORE_PASSWORD / APPFACTORY_KEY_ALIAS / APPFACTORY_KEY_PASSWORD
+  environment variables.
 - `minSdk 23`, `targetSdk 35`, Kotlin 2.0.21, Android Gradle Plugin 8.7.3,
   Gradle 8.9, Java 17.
 - Free: public repository, standard GitHub-hosted runners.
