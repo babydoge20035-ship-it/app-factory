@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
             text = getString(R.string.subtitle)
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(alpha(color(R.color.brand_text), 170))
+            setTextColor(withAlpha(color(R.color.brand_text), 170))
             setPadding(0, dp(6), 0, dp(20))
         })
 
@@ -93,16 +93,16 @@ class MainActivity : AppCompatActivity() {
         transliterationView = TextView(this).apply {
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(alpha(color(R.color.brand_text), 170))
+            setTextColor(withAlpha(color(R.color.brand_text), 170))
             setPadding(0, dp(8), 0, dp(4))
         }
         root.addView(transliterationView)
 
         counter = CounterCircle(this).apply {
             setColors(
-                alpha(color(R.color.brand_text), 45),
+                withAlpha(color(R.color.brand_text), 45),
                 color(R.color.brand_accent),
-                alpha(color(R.color.brand_primary), 70),
+                withAlpha(color(R.color.brand_primary), 70),
                 color(R.color.brand_text)
             )
             layoutParams = LinearLayout.LayoutParams(dp(200), dp(200)).apply { topMargin = dp(16) }
@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         progressView = TextView(this).apply {
             textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(alpha(color(R.color.brand_text), 150))
+            setTextColor(withAlpha(color(R.color.brand_text), 150))
             setPadding(0, dp(14), 0, 0)
         }
         root.addView(progressView)
@@ -160,14 +160,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun color(id: Int): Int = ContextCompat.getColor(this, id)
 
-    private fun alpha(id: Int, value: Int): Int = ColorUtils.setAlphaComponent(color(id), value)
+    private fun withAlpha(argb: Int, value: Int): Int = ColorUtils.setAlphaComponent(argb, value)
 
     private fun circleButton(iconRes: Int, description: String, onClick: () -> Unit): View {
         val size = dp(64)
         val shape = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(alpha(R.color.brand_primary, 80))
-            setStroke(dp(2), alpha(R.color.brand_accent, 200))
+            setColor(withAlpha(color(R.color.brand_primary), 80))
+            setStroke(dp(2), withAlpha(color(R.color.brand_accent), 200))
         }
         return AppCompatImageButton(this).apply {
             setImageResource(iconRes)
@@ -176,7 +176,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(18), dp(18), dp(18), dp(18))
             contentDescription = description
             background = RippleDrawable(
-                ColorStateList.valueOf(alpha(R.color.brand_text, 60)),
+                ColorStateList.valueOf(withAlpha(color(R.color.brand_text), 60)),
                 shape,
                 null
             )

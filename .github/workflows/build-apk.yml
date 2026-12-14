@@ -36,7 +36,6 @@ jobs:
           echo "slug=$(echo "$NAME" | tr ' ' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Launch test and screen render
-        continue-on-error: true
         run: gradle :app:testDebugUnitTest --stacktrace
 
       - name: Upload screen render
