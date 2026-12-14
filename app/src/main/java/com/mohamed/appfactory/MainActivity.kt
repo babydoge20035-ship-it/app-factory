@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER
             setPadding(dp(28), dp(44), dp(28), dp(44))
             setBackgroundColor(color(R.color.brand_background))
         }
