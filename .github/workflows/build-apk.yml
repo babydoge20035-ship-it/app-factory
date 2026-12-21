@@ -46,8 +46,34 @@ jobs:
           path: app/build/outputs/robolectric/screen.png
           if-no-files-found: warn
 
+      - name: Restore the signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set. Without it the build would sign with a throwaway key and phones would refuse the update."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
       - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease --stacktrace
+
+      - name: Verify the APK carries the stable signing key
+        run: |
+          EXPECTED="CC:1B:31:09:8D:2E:91:A2:72:BB:4B:69:1C:99:A3:04:3F:17:B6:27:13:CE:EF:65:D7:82:70:55:87:B2:A0:06"
+          ACTUAL=$(keytool -printcert -jarfile app/build/outputs/apk/release/app-release.apk | grep -m1 "SHA256:" | sed "s/.*SHA256: //")
+          echo "expected: $EXPECTED"
+          echo "actual:   $ACTUAL"
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::This APK is not signed with the stable key. Publishing it would break installing updates over the installed app."
+            exit 1
+          fi
 
       - name: Name the APK
         run: |

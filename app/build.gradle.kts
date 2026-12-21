@@ -3,10 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// A keystore committed to this repo so every build is signed with the same
-// certificate and each new APK installs over the previous one. It is a
-// sideload key, not a Google Play upload key.
-val sideloadKeystore = rootProject.file("signing/sideload.jks")
+// One stable key signs every build, so each new APK installs over the previous
+// one. In CI the keystore is restored from repository secrets and its path
+// arrives in KEYSTORE_PATH; nothing secret is stored in this public repo.
+// (A local build can still point KEYSTORE_PATH at a keystore of its own.)
+val keystorePath = System.getenv("KEYSTORE_PATH")
+val sideloadKeystore = keystorePath?.let { rootProject.file(it) } ?: rootProject.file("signing/sideload.jks")
 
 android {
     namespace = "com.mohamed.appfactory"
